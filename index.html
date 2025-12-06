@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Notification Clicker</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f7f7f7; }
+    h1 { font-size: 20px; }
+    button { padding: 8px 12px; margin-right: 8px; cursor: pointer; }
+    #status { margin-top: 10px; color: #555; }
+  </style>
+</head>
+<body>
+  <h1>Notification Clicker</h1>
+
+  <button id="enable">Enable Notifications</button>
+  <button id="notify">Send Notification</button>
+
+  <div id="status">Permission: <span id="perm">unknown</span></div>
+
+  <script>
+    const enableBtn = document.getElementById('enable');
+    const notifyBtn = document.getElementById('notify');
+    const permSpan = document.getElementById('perm');
+
+    function updatePermission() {
+      if ('Notification' in window) {
+        permSpan.textContent = Notification.permission;
+      } else {
+        permSpan.textContent = 'not supported';
+        enableBtn.disabled = true;
+        notifyBtn.disabled = true;
+      }
+    }
+
+    updatePermission();
+
+    enableBtn.addEventListener('click', () => {
+      if (!('Notification' in window)) return;
+      Notification.requestPermission().then(permission => {
+        permSpan.textContent = permission;
+        if (permission === 'granted') enableBtn.disabled = true;
+      });
+    });
+
+    
+    notifyBtn.addEventListener('click', () => {
+        console.log('Notify clicked. permission =', Notification.permission);
+
+        if (!('Notification' in window)) {
+            alert('Notifications are not supported in this browser.');
+            return;
+        }
+
+        if (Notification.permission === 'granted') {
+            try {
+            const n = new Notification('👋 Hey there!', {
+                body: 'This is a test notification',
+                requireInteraction: true // keep it visible until user dismisses (helps debugging)
+            });
+            console.log('Notification object created:', n);
+            alert('Notification created (check system notification center).');
+            n.onshow = () => console.log('notification onshow');
+            n.onclick = () => { console.log('notification clicked'); window.focus(); n.close(); };
+            n.onerror = e => console.error('notification error', e);
+            } catch (err) {
+            console.error('Error creating notification:', err);
+            alert('Error creating notification — check console.');
+            }
+        } else if (Notification.permission === 'denied') {
+            alert('You have blocked notifications. Change browser settings to allow them.');
+        } else {
+            alert('Please enable notifications first!');
+        }
+        });
+
+  </script>
+</body>
+</html>
